@@ -1,0 +1,37 @@
+services:
+  loadbalancer:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - Redis__Enabled=true
+      - Redis__ConnectionString=redis:6379
+    depends_on:
+      - redis
+      - node-backend
+      - dotnet-backend
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  node-backend:
+    image: node:18-alpine
+    command: >
+      node -e "const http = require('http'); 
+      http.createServer((req, res) => { 
+        if(req.url === '/health') { res.writeHead(200); res.end('ok'); return; }
+        res.end('Hello from Node backend'); 
+      }).listen(3000)"
+    expose:
+      - "3000"
+
+  dotnet-backend:
+    image: mcr.microsoft.com/dotnet/aspnet:9.0-alpine
+    command: >
+      # This is a placeholder for a real .NET backend
+      tail -f /dev/null
+    expose:
+      - "5000"

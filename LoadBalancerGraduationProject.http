@@ -1,0 +1,6 @@
+@LoadBalancerGraduationProject_HostAddress = http://localhost:5183
+
+GET {{LoadBalancerGraduationProject_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
